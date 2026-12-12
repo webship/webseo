@@ -136,7 +136,7 @@ stylelint:
     # `dr install` names the first account admin; give it the suite's name.
     - php $CI_PROJECT_DIR/vendor/bin/dr php:eval '$u = \Drupal\user\Entity\User::load(1); $u->setUsername(getenv("DRUPAL_ADMIN_USER")); $u->setEmail(getenv("DRUPAL_ADMIN_MAIL")); $u->save();'
     # ── Module install ──────────────────────────────────────────────────────
-    - php $CI_PROJECT_DIR/vendor/bin/dr ex:install webseo -n
+    - php $CI_PROJECT_DIR/vendor/bin/dr ex:install webseo --yes
     - php $CI_PROJECT_DIR/vendor/bin/dr cache:rebuild
     # xmlsitemap only generates the XML files on cron — without this, the
     # `/sitemap.xml` endpoint 404s on a fresh install (xmlsitemap_install()
