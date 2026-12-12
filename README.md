@@ -18,3 +18,7 @@ Most needed contributed modules and configurations for search engine optimizatio
 - Redirects, the redirects admin view and redirect 404 handling. Content
   editors can administer redirects.
 - Page caching for 15 minutes and aggregated CSS and JavaScript.
+
+## Sponsor
+
+This project is free and open source. If it helps your team, please [sponsor Webship](https://webship.co/sponsor). Sponsorship keeps the Webship projects working with every new Drupal release.
