@@ -20,6 +20,10 @@ variables:
 composer:
   variables:
     IGNORE_PROJECT_DRUPAL_CORE_VERSION: 0
+    # The CI templates set DRUPAL_CORE to their stable core on this job, now Drupal 11.5.
+    # Drupal 11.5 brings Drush 15, whose `drush` command stops with "call dr".
+    # Stay on Drupal 11.4 until the suite moves to Drush 15.
+    DRUPAL_CORE: "~11.4.0"
 
 .composer-base:
   variables:
@@ -119,10 +123,6 @@ stylelint:
     - mkdir -pv $CI_PROJECT_DIR/$_WEB_ROOT/sites/simpletest
     - chmod -R 777 $CI_PROJECT_DIR/$_WEB_ROOT/sites/default/files
     - chmod -R 777 $CI_PROJECT_DIR/$_WEB_ROOT/sites/simpletest
-    # The composer job takes the newest Drush. With Drupal 11.5 that is Drush 15,
-    # whose `drush` command stops with "Instead of calling drush, call dr".
-    # Keep Drush 13 here until the suite moves to Drush 15.
-    - composer require --dev --update-with-all-dependencies --no-interaction --no-progress "drush/drush:^13"
     - rm -rf /var/www/html && ln -s $CI_PROJECT_DIR/$_WEB_ROOT /var/www/html
     - chown -R www-data:www-data $CI_PROJECT_DIR
     - service apache2 start
