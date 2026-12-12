@@ -20,10 +20,6 @@ variables:
 composer:
   variables:
     IGNORE_PROJECT_DRUPAL_CORE_VERSION: 0
-    # The CI templates set DRUPAL_CORE to their stable core on this job, now Drupal 11.5.
-    # Drupal 11.5 brings Drush 15, whose `drush` command stops with "call dr".
-    # Stay on Drupal 11.4 until the suite moves to Drush 15.
-    DRUPAL_CORE: "~11.4.0"
 
 .composer-base:
   variables:
@@ -133,26 +129,24 @@ stylelint:
     - export DRUPAL_EDITOR_PASS=$(php -r "echo bin2hex(random_bytes(12));")
     - export DRUPAL_AUTHENTICATED_PASS=$(php -r "echo bin2hex(random_bytes(12));")
     # ── Drupal site install ─────────────────────────────────────────────────
-    - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT site:install standard
-        --db-url=$SIMPLETEST_DB
-        --account-name="$DRUPAL_ADMIN_USER"
-        --account-mail="$DRUPAL_ADMIN_MAIL"
-        --account-pass="$DRUPAL_ADMIN_PASS"
-        --site-name="Web SEO Test"
-        -y
+    - php $CI_PROJECT_DIR/vendor/bin/dr install standard --site-name="Web SEO Test" --password="$DRUPAL_ADMIN_PASS" -n
+    # `dr install` names the first account admin; give it the suite's name.
+    - php $CI_PROJECT_DIR/vendor/bin/dr php:eval '$u = \Drupal\user\Entity\User::load(1); $u->setUsername(getenv("DRUPAL_ADMIN_USER")); $u->setEmail(getenv("DRUPAL_ADMIN_MAIL")); $u->save();'
     # ── Module install ──────────────────────────────────────────────────────
-    - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT en webseo -y
-    - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT cache:rebuild
+    - php $CI_PROJECT_DIR/vendor/bin/dr ex:install webseo -y
+    - php $CI_PROJECT_DIR/vendor/bin/dr cache:rebuild
     # xmlsitemap only generates the XML files on cron — without this, the
     # `/sitemap.xml` endpoint 404s on a fresh install (xmlsitemap_install()
     # only marks regenerate_needed; the actual file is written by
     # xmlsitemap_cron() or by an explicit regenerate command).
-    - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT xmlsitemap:regenerate -y
+    - php $CI_PROJECT_DIR/vendor/bin/dr system:cron
     # ── Test accounts (cucumber.js worldParameters.users) ───────────────────
     # The suite never creates or deletes an account: the site build does.
-    - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT user:create "$DRUPAL_EDITOR_USER" --mail="$DRUPAL_EDITOR_MAIL" --password="$DRUPAL_EDITOR_PASS"
-    - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT user:role:add content_editor "$DRUPAL_EDITOR_USER"
-    - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT user:create "$DRUPAL_AUTHENTICATED_USER" --mail="$DRUPAL_AUTHENTICATED_MAIL" --password="$DRUPAL_AUTHENTICATED_PASS"
+    - php $CI_PROJECT_DIR/vendor/bin/dr user:create "$DRUPAL_EDITOR_USER" --mail="$DRUPAL_EDITOR_MAIL" --password="$DRUPAL_EDITOR_PASS"
+    - php $CI_PROJECT_DIR/vendor/bin/dr user:role:add content_editor "$DRUPAL_EDITOR_USER"
+    - php $CI_PROJECT_DIR/vendor/bin/dr user:create "$DRUPAL_AUTHENTICATED_USER" --mail="$DRUPAL_AUTHENTICATED_MAIL" --password="$DRUPAL_AUTHENTICATED_PASS"
+    # `dr install` builds a SQLite site: Apache must own its database file.
+    - chown -R www-data:www-data $CI_PROJECT_DIR/$_WEB_ROOT/sites
     # ── Node.js 24 ──────────────────────────────────────────────────────────
     - curl -fsSL https://deb.nodesource.com/setup_24.x | bash -
     - apt-get install -y nodejs
