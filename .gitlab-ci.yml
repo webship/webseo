@@ -119,6 +119,10 @@ stylelint:
     - mkdir -pv $CI_PROJECT_DIR/$_WEB_ROOT/sites/simpletest
     - chmod -R 777 $CI_PROJECT_DIR/$_WEB_ROOT/sites/default/files
     - chmod -R 777 $CI_PROJECT_DIR/$_WEB_ROOT/sites/simpletest
+    # The composer job takes the newest Drush. With Drupal 11.5 that is Drush 15,
+    # whose `drush` command stops with "Instead of calling drush, call dr".
+    # Keep Drush 13 here until the suite moves to Drush 15.
+    - composer require --dev --update-with-all-dependencies --no-interaction --no-progress "drush/drush:^13"
     - rm -rf /var/www/html && ln -s $CI_PROJECT_DIR/$_WEB_ROOT /var/www/html
     - chown -R www-data:www-data $CI_PROJECT_DIR
     - service apache2 start
