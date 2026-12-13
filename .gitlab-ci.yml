@@ -181,6 +181,9 @@ stylelint:
 # ─── webship-js BDD functional tests ──────────────────────────────────────────
 webship-js-test:
   extends: .drupal-node-base
+  # On a failure, show the last errors Drupal logged.
+  after_script:
+    - test "$CI_JOB_STATUS" = success || php $CI_PROJECT_DIR/vendor/bin/dr watchdog:show --count=20 --severity=Error 2>&1 | tail -60
   script:
     - ./node_modules/.bin/cucumber-js --config cucumber.js --dry-run
     - ./node_modules/.bin/cucumber-js --config cucumber.js --tags "not @wip"
