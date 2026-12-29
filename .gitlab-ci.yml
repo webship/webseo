@@ -7,9 +7,15 @@ include:
       - "/includes/include.drupalci.workflows.yml"
 
 variables:
-  # For now, build and test with Drupal 11.4 and PHP 8.5.
-  DRUPAL_CORE: "11.4.x-dev"
-  _TARGET_PHP: "8.5"
+  # Build and test with Drupal 12 and PHP 8.6. The CI templates give the composer
+  # job their stable core (11.5); _TARGET_CORE wins.
+  DRUPAL_CORE: "^12"
+  _TARGET_CORE: "^12"
+  _TARGET_PHP: "8.6"
+  # Drupal 11.5 too, on every pipeline, as a job that must pass.
+  OPT_IN_TEST_PREVIOUS_MINOR: 1
+  _AUTORUN_PREVIOUS_MINOR: "all"
+  CORE_PREVIOUS_MINOR: "~11.5.0"
   COMPOSER_FLAGS: "--no-strict-lock"
   COMPOSER_MEMORY_LIMIT: "-1"
   # No yarn.lock is committed; Yarn 4 defaults to immutable installs and would
@@ -19,6 +25,10 @@ variables:
 # Override the default composer job to use development versions
 composer:
   variables:
+    # Modules without a Drupal 12 release yet: the Drupal Lenient Composer plugin lets them in.
+    _LENIENT_ALLOW_LIST: "google_analytics,google_tag,metatag,schema_metatag,xmlsitemap,yoast_seo"
+    # Their Drupal 12 patches from webship/patches (see .gitlab-ci/).
+    _COMPOSER_PATCHES_FILE: ".gitlab-ci/patches-drupal-12.json"
     IGNORE_PROJECT_DRUPAL_CORE_VERSION: 0
 
 .composer-base:
