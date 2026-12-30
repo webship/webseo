@@ -50,5 +50,13 @@
       "oomphinc/composer-installers-extender": false,
       "webship/patches": true
     }
+  },
+  "extra": {
+    "composer-patches": {
+      "allowed-dependency-patches": [
+        "webship/patches",
+        "webship/drupal-patches"
+      ]
+    }
   }
 }
