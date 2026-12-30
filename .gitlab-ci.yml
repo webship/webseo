@@ -30,6 +30,10 @@ composer:
     IGNORE_PROJECT_DRUPAL_CORE_VERSION: 0
 
 .composer-base:
+  # The webship/patches plugin is installed in the same run as the packages it patches,
+  # so composer-patches only applies its patches on a second pass.
+  after_script:
+    - cd $CI_PROJECT_DIR && composer patches-relock && composer patches-repatch
   variables:
     # Drupal core's own Yarn 4.9.1 would read the project .yarnrc.yml (Yarn >= 4.14 keys) too.
     YARN_RC_FILENAME: .yarnrc.core.yml
